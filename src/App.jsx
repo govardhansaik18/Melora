@@ -5,12 +5,32 @@ import {
   Search, SkipBack, SkipForward, SlidersHorizontal, Sparkles,
   Volume2, Waves
 } from 'lucide-react'
-
+import PlayerBar from './PlayerBar.jsx'
 const tracks = [
-  { title: 'Midnight Letters', artist: 'AERØ', genre: 'Dream pop', time: '3:42', color: 'cover-one' },
-  { title: 'Slow Motion', artist: 'juniper skies', genre: 'Lo-fi', time: '2:58', color: 'cover-two' },
-  { title: 'Blue Hour', artist: 'NOVA LANE', genre: 'Indie electronic', time: '4:16', color: 'cover-three' },
-  { title: 'Somewhere, Softly', artist: 'Mira Sol', genre: 'Bedroom pop', time: '3:31', color: 'cover-four' },
+  {
+    title: 'Midnight Letters',
+    artist: 'AERØ',
+    genre: 'Dream pop',
+    time: '3:42',
+    color: 'cover-one',
+    audioSrc: '/Melora/audio/midnight-letters.mp3',
+  },
+  {
+    title: 'Slow Motion',
+    artist: 'juniper skies',
+    genre: 'Lo-fi',
+    time: '2:58',
+    color: 'cover-two',
+    audioSrc: '/Melora/audio/slow-motion.mp3',
+  },
+  {
+    title: 'Blue Hour',
+    artist: 'NOVA LANE',
+    genre: 'Indie electronic',
+    time: '4:16',
+    color: 'cover-three',
+    audioSrc: '/Melora/audio/blue-hour.mp3',
+  },
 ]
 
 const navGroups = [
