@@ -44,14 +44,10 @@ function Artwork({ variant = 'cover-one', small = false }) {
 
 function App() {
   const [activeNav, setActiveNav] = useState('Home')
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(0)
   const [activeTrack, setActiveTrack] = useState(tracks[0])
   const [query, setQuery] = useState('')
 
-  const playTrack = (track) => {
-    setActiveTrack(track)
-    setPlaying(true)
-  }
 
   return (
     <div className="app-shell">
