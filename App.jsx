@@ -10,7 +10,7 @@ import {
 // Music files
 const tracks = [
   {
-    title: 'Veera Veera',
+    title: 'The Wild-Theme',
     artist: 'Original Recording',
     genre: 'Original',
     time: '0:00',
