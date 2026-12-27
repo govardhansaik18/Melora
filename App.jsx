@@ -7,6 +7,7 @@ import {
   Volume2, Waves
 } from 'lucide-react'
 
+// Music files
 const tracks = [
   {
     title: 'Veera Veera',
@@ -14,11 +15,29 @@ const tracks = [
     genre: 'Original',
     time: '0:00',
     color: 'cover-one',
-    audioSrc: '/music/Veera%20Veera.mp3'
+    audioSrc: `${import.meta.env.BASE_URL}music/Veera%20Veera.mp3`
   },
-  { title: 'Slow Motion', artist: 'juniper skies', genre: 'Lo-fi', time: '2:58', color: 'cover-two' },
-  { title: 'Blue Hour', artist: 'NOVA LANE', genre: 'Indie electronic', time: '4:16', color: 'cover-three' },
-  { title: 'Somewhere, Softly', artist: 'Mira Sol', genre: 'Bedroom pop', time: '3:31', color: 'cover-four' },
+  {
+    title: 'Slow Motion',
+    artist: 'juniper skies',
+    genre: 'Lo-fi',
+    time: '2:58',
+    color: 'cover-two'
+  },
+  {
+    title: 'Blue Hour',
+    artist: 'NOVA LANE',
+    genre: 'Indie electronic',
+    time: '4:16',
+    color: 'cover-three'
+  },
+  {
+    title: 'Somewhere, Softly',
+    artist: 'Mira Sol',
+    genre: 'Bedroom pop',
+    time: '3:31',
+    color: 'cover-four'
+  }
 ]
 
 const navGroups = [
@@ -37,7 +56,7 @@ const navGroups = [
       { icon: Heart, name: 'Liked songs' },
       { icon: Disc3, name: 'Recently played' }
     ]
-  },
+  }
 ]
 
 function Artwork({ variant = 'cover-one', small = false }) {
@@ -49,6 +68,15 @@ function Artwork({ variant = 'cover-one', small = false }) {
   )
 }
 
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00'
+
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = Math.floor(seconds % 60)
+
+  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`
+}
+
 function App() {
   const audioRef = useRef(null)
 
@@ -58,29 +86,19 @@ function App() {
   const [query, setQuery] = useState('')
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [volume, setVolume] = useState(0.8)
+  const [volume, setVolume] = useState(0.7)
   const [audioError, setAudioError] = useState('')
-
-  const formatTime = (seconds) => {
-    if (!Number.isFinite(seconds)) return '0:00'
-
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-
-    return `${mins}:${String(secs).padStart(2, '0')}`
-  }
 
   const playTrack = async (track) => {
     setActiveTrack(track)
-    setCurrentTime(0)
-    setDuration(0)
     setAudioError('')
+    setCurrentTime(0)
+    setPlaying(false)
 
     const audio = audioRef.current
 
-    if (!audio || !track.audioSrc) {
-      setPlaying(false)
-      setAudioError('Audio is not available for this demo track.')
+    if (!track.audioSrc) {
+      setAudioError('Audio is not available for this demo track yet.')
       return
     }
 
@@ -93,35 +111,32 @@ function App() {
       await audio.play()
       setPlaying(true)
     } catch (error) {
-      console.error('Playback error:', error)
+      console.error('Audio playback error:', error)
       setPlaying(false)
-      setAudioError('Unable to play this audio. Please check the file.')
+      setAudioError('Unable to play audio. Please check the music file.')
     }
   }
 
   const togglePlayback = async () => {
     const audio = audioRef.current
 
-    if (!audio) return
+    if (!activeTrack.audioSrc) {
+      setAudioError('Audio is not available for this track yet.')
+      return
+    }
 
-    if (audio.paused) {
-      if (!audio.src) {
-        await playTrack(activeTrack)
-        return
-      }
-
+    if (playing) {
+      audio.pause()
+      setPlaying(false)
+    } else {
       try {
         await audio.play()
         setPlaying(true)
         setAudioError('')
       } catch (error) {
         console.error('Playback error:', error)
-        setPlaying(false)
-        setAudioError('Unable to play this audio.')
+        setAudioError('Unable to play audio.')
       }
-    } else {
-      audio.pause()
-      setPlaying(false)
     }
   }
 
@@ -136,6 +151,24 @@ function App() {
     playTrack(tracks[nextIndex])
   }
 
+  const handleVolumeChange = (event) => {
+    const newVolume = Number(event.target.value)
+    setVolume(newVolume)
+
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume
+    }
+  }
+
+  const handleSeek = (event) => {
+    const newTime = Number(event.target.value)
+
+    if (audioRef.current && duration) {
+      audioRef.current.currentTime = newTime
+      setCurrentTime(newTime)
+    }
+  }
+
   const filteredTracks = tracks.filter(track =>
     `${track.title} ${track.artist} ${track.genre}`
       .toLowerCase()
@@ -145,16 +178,26 @@ function App() {
   return (
     <div className="app-shell">
 
+      {/* Hidden audio element */}
       <audio
         ref={audioRef}
-        onTimeUpdate={e => setCurrentTime(e.target.currentTime)}
-        onLoadedMetadata={e => setDuration(e.target.duration)}
-        onEnded={() => {
-          setPlaying(false)
-          changeTrack(1)
+        onTimeUpdate={() => {
+          if (audioRef.current) {
+            setCurrentTime(audioRef.current.currentTime)
+          }
         }}
-        onPause={() => setPlaying(false)}
+        onLoadedMetadata={() => {
+          if (audioRef.current) {
+            setDuration(audioRef.current.duration)
+          }
+        }}
+        onEnded={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false)
+          setAudioError('Audio file could not be loaded. Check its URL.')
+        }}
       />
 
       <aside className="sidebar">
@@ -166,7 +209,7 @@ function App() {
         </a>
 
         <div className="sidebar-scroll">
-          {navGroups.map(group => (
+          {navGroups.map((group) => (
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
 
@@ -222,12 +265,14 @@ function App() {
         <header className="topbar">
           <div className="search-wrap">
             <Search size={17} />
+
             <input
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder="Search songs, artists, moods..."
               aria-label="Search music"
             />
+
             <kbd>⌘ K</kbd>
           </div>
 
@@ -235,10 +280,15 @@ function App() {
             <button className="icon-button" aria-label="Filters">
               <SlidersHorizontal size={18} />
             </button>
-            <button className="icon-button notification" aria-label="Notifications">
+
+            <button
+              className="icon-button notification"
+              aria-label="Notifications"
+            >
               <Bell size={18} />
               <i />
             </button>
+
             <div className="top-avatar">M</div>
           </div>
         </header>
@@ -254,10 +304,14 @@ function App() {
                 A LITTLE DIFFERENT. A LOT MORE YOU.
               </div>
 
-              <h1>Sound finds<br />its way <em>to you.</em></h1>
+              <h1>
+                Sound finds<br />
+                its way <em>to you.</em>
+              </h1>
 
               <p>
-                A home for the songs you haven't discovered yet.<br className="desktop-break" />
+                A home for the songs you haven't discovered yet.
+                <br className="desktop-break" />
                 Independent voices, unexpected feelings.
               </p>
 
@@ -282,7 +336,9 @@ function App() {
               <div className="floating-note note-two">♫</div>
             </div>
 
-            <div className="hero-index">01 <span>/</span> 03</div>
+            <div className="hero-index">
+              01 <span>/</span> 03
+            </div>
           </section>
 
           <section className="section-block">
@@ -292,27 +348,39 @@ function App() {
                 <h2>Made for this moment</h2>
               </div>
 
-              <button className="text-button" onClick={() => setActiveNav('Explore')}>
+              <button
+                className="text-button"
+                onClick={() => setActiveNav('Explore')}
+              >
                 See all <span>↗</span>
               </button>
             </div>
 
             <div className="mood-grid">
-              <button className="mood-card mood-lilac" onClick={() => playTrack(tracks[0])}>
+              <button
+                className="mood-card mood-lilac"
+                onClick={() => playTrack(tracks[0])}
+              >
                 <span className="mood-number">01 / MOOD</span>
                 <span className="mood-symbol">☾</span>
                 <strong>After hours</strong>
                 <small>For the in-between</small>
               </button>
 
-              <button className="mood-card mood-blue" onClick={() => playTrack(tracks[0])}>
+              <button
+                className="mood-card mood-blue"
+                onClick={() => playTrack(tracks[0])}
+              >
                 <span className="mood-number">02 / MOOD</span>
                 <span className="mood-symbol">〰</span>
                 <strong>Head in clouds</strong>
                 <small>Float a little higher</small>
               </button>
 
-              <button className="mood-card mood-peach" onClick={() => playTrack(tracks[0])}>
+              <button
+                className="mood-card mood-peach"
+                onClick={() => playTrack(tracks[0])}
+              >
                 <span className="mood-number">03 / MOOD</span>
                 <span className="mood-symbol">✳</span>
                 <strong>Soft focus</strong>
@@ -328,7 +396,10 @@ function App() {
                 <h2>Quietly making waves</h2>
               </div>
 
-              <button className="text-button" onClick={() => setActiveNav('Explore')}>
+              <button
+                className="text-button"
+                onClick={() => setActiveNav('Explore')}
+              >
                 View collection <span>↗</span>
               </button>
             </div>
@@ -336,7 +407,9 @@ function App() {
             <div className="track-list">
               {filteredTracks.map((track, index) => (
                 <button
-                  className={`track-row ${activeTrack.title === track.title ? 'selected' : ''}`}
+                  className={`track-row ${
+                    activeTrack.title === track.title ? 'selected' : ''
+                  }`}
                   key={track.title}
                   onClick={() => playTrack(track)}
                 >
@@ -352,23 +425,17 @@ function App() {
                   </span>
 
                   <span className="track-genre">{track.genre}</span>
-                  <span className="track-duration">
-                    {track.audioSrc && duration && activeTrack.title === track.title
-                      ? formatTime(duration)
-                      : track.time}
-                  </span>
+                  <span className="track-duration">{track.time}</span>
 
                   <span className="track-play">
-                    {playing && activeTrack.title === track.title
-                      ? <Pause size={15} fill="currentColor" />
-                      : <Play size={15} fill="currentColor" />}
+                    <Play size={15} fill="currentColor" />
                   </span>
                 </button>
               ))}
 
               {filteredTracks.length === 0 && (
                 <p className="empty-state">
-                  No tracks match “{query}”. Try another search.
+                  No tracks match "{query}". Try another search.
                 </p>
               )}
             </div>
@@ -377,7 +444,9 @@ function App() {
           <footer className="footer-note">
             <span>✳</span>
             Made for the love of finding something new.
-            <span className="footer-right">MELORA · DISCOVER DIFFERENT</span>
+            <span className="footer-right">
+              MELORA · DISCOVER DIFFERENT
+            </span>
           </footer>
         </div>
       </main>
@@ -413,7 +482,8 @@ function App() {
             >
               {playing
                 ? <Pause size={17} fill="currentColor" />
-                : <Play size={17} fill="currentColor" />}
+                : <Play size={17} fill="currentColor" />
+              }
             </button>
 
             <button
@@ -429,19 +499,13 @@ function App() {
             <span>{formatTime(currentTime)}</span>
 
             <input
+              className="progress-input"
               type="range"
               min="0"
               max={duration || 0}
               value={Math.min(currentTime, duration || 0)}
-              onChange={e => {
-                const time = Number(e.target.value)
-                if (audioRef.current) {
-                  audioRef.current.currentTime = time
-                  setCurrentTime(time)
-                }
-              }}
-              disabled={!duration}
-              aria-label="Song progress"
+              onChange={handleSeek}
+              aria-label="Track progress"
             />
 
             <span>{formatTime(duration)}</span>
@@ -453,43 +517,27 @@ function App() {
           <Volume2 size={17} />
 
           <input
+            className="volume-input"
             type="range"
             min="0"
             max="1"
             step="0.01"
             value={volume}
-            onChange={e => {
-              const value = Number(e.target.value)
-              setVolume(value)
-
-              if (audioRef.current) {
-                audioRef.current.volume = value
-              }
-            }}
+            onChange={handleVolumeChange}
             aria-label="Volume"
           />
 
-          <button className="icon-button queue-button" aria-label="Queue">
+          <button
+            className="icon-button queue-button"
+            aria-label="Queue"
+          >
             <Library size={17} />
           </button>
         </div>
       </footer>
 
       {audioError && (
-        <div
-          role="status"
-          style={{
-            position: 'fixed',
-            bottom: '100px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: '#292334',
-            color: 'white',
-            padding: '12px 20px',
-            borderRadius: '10px',
-            zIndex: 1000
-          }}
-        >
+        <div className="audio-error" role="alert">
           {audioError}
         </div>
       )}
