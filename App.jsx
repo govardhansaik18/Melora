@@ -11,9 +11,8 @@ import {
 const tracks = [
   {
     title: 'The Wild-Theme',
-    artist: 'Original Recording',
+    artist: 'Sai Abhyankkar',
     genre: 'Original',
-    time: '0:00',
     color: 'cover-one',
     audioSrc: '/Melora/audio/The%20Wild%20Theme.mp3.mp3',
   },
