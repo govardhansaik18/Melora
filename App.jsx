@@ -15,7 +15,7 @@ const tracks = [
     genre: 'Original',
     time: '0:00',
     color: 'cover-one',
-    audioSrc: `${import.meta.env.BASE_URL}music/Veera%20Veera.mp3`
+    audioSrc: '/Melora/audio/The%20Wild%20Theme.mp3.mp3',
   },
   {
     title: 'Slow Motion',
