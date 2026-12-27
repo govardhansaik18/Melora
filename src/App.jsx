@@ -8,12 +8,11 @@ import {
 import PlayerBar from './PlayerBar.jsx'
 const tracks = [
   {
-    title: 'Midnight Letters',
-    artist: 'AERØ',
-    genre: 'Dream pop',
-    time: '3:42',
-    color: 'cover-one',
-    audioSrc: '/Melora/audio/midnight-letters.mp3',
+    {
+  title: 'The Wild Theme',
+  artist: 'Sai Abhyankkar',
+  audioSrc: '/Melora/audio/The%20Wild%20Theme.mp3.mp3',
+}
   },
   {
     title: 'Slow Motion',
